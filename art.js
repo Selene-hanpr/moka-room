@@ -19,67 +19,10 @@ function box(x,y,w,d,z,h,top=light,l=wood,r=dark,b=ink){
  poly([A,B,C,D],top,b)
 }
 function wall(s,x,y,w,h,c,b=ink){let a=(u,v)=>[180+s*u,112+u/2-v];poly([a(x,y),a(x+w,y),a(x+w,y+h),a(x,y+h)],c,b)}
-function room(){
- poly([[12,208],[180,124],[348,208],[180,292]],'#86502926',null)
- box(0,0,8,8,-11,11,'#f6cb97','#b2714f','#93563d')
- for(let i=0;i<8;i++)for(let j=0;j<8;j++){
- box(i,j,1,1,0,0,['#f5cd96','#f4c48d','#ffdaa5','#f9ce99'][(i*3+j*7+i*j)%4],wood,wood,'#d69b6c')
- if((i+j)%3===1)line(...iso(i+.2,j+.5),...iso(i+.53,j+.5),'#e5ad76')
- }
- for(let s of [-1,1]){
- wall(s,0,0,160,99,s<0?'#efd0a3':'#ffe4b4')
- for(let i=3;i<160;i+=9)wall(s,i,3,2,93,s<0?'#eac395':'#f7daac',null)
- wall(s,0,0,160,6,wood);wall(s,0,5,160,2,light)
- wall(s,0,94,160,5,wood);wall(s,0,98,160,3,light)
- wall(s,157,-1,5,101,wood);wall(s,0,0,3,96,dark)
- }
- wall(-1,39,27,84,57,dark);wall(-1,42,30,78,51,cream)
- wall(-1,45,33,72,45,'#93d7e1',wood)
- for(let k=0;k<9;k++)wall(-1,45+8*k,33,8,9+(k*7)%12,'#7aae83',null)
- for(let k=0;k<13;k++)wall(-1,45+k*5,33,6,6+k%3,'#487e64',null)
- wall(-1,52,64,23,4,cream,null);wall(-1,57,68,10,3,cream,null)
- wall(-1,77,31,4,49,cream,wood);wall(-1,43,58,76,3,cream,wood)
- wall(-1,35,25,92,4,light)
- for(let k of [39,107])for(let j=0;j<4;j++)wall(-1,k+j*4,30+j%2*3,4,54-j%2*3,j%2?'#cf8561':'#ffa977',null)
- wall(1,119,55,23,23,dark);wall(1,121,57,19,19,cream)
- line(310,111,310,104,ink,2);line(310,111,315,115,ink)
- wall(1,48,43,55,40,wood);wall(1,51,46,49,34,cream,null);wall(1,54,49,43,28,'#89c9ca',null)
- wall(1,80,65,8,8,'#ffe08a',null)
- for(let k=0;k<43;k++){let h=R(8+Math.sin(k/6)*5);wall(1,54+k,49,1,h,'#538b78',null)}
- wall(1,54,49,43,5,teal,null)
- for(let k=0;k<11;k++){
- let x=182+k*15,y=26+k*7.5+Math.sin(k*.63)*7
- if(k<10)line(x,y,x+15,y+7.5+(Math.sin((k+1)*.63)-Math.sin(k*.63))*7,dark)
- oval(x,y+3,5,5,'#fff1a544');oval(x,y+3,2,3,'#ffe48f');rect(x-1,y+2,3,3,'#fffcd4')
- }
- for(let j=0;j<3;j++)poly([iso(0,2+j),iso(0,2.85+j),iso(5,3.7+j),iso(5,2.85+j)],'#fff6bb55',null)
-}
-function leaves(X,Y){
- frame(X-6,Y-10,13,11,'#d47749');frame(X-8,Y-12,17,5,light)
- for(let [a,b] of [[-10,-20],[9,-23],[2,-30],[-6,-26],[10,-15],[-3,-17]]){
- line(X,Y-13,X+a,Y+b,'#346051',2)
- oval(X+a,Y+b,5,4,'#315749');oval(X+a,Y+b-1,4,3,'#529764');rect(X+a-2,Y+b-3,4,2,'#a4c86a')
- }}
-function furniture(k,x,y){
+function classic(k,x,y){
  const [X,Y]=iso(x+.5,y+.5),B=(a,b,w,d,z,h,...c)=>box(x+a,y+b,w,d,z,h,...c)
  if(k!==8)oval(X,Y+1,14,6,'#66392335')
  switch(k){
- case 0:
- B(0,0,2,3,1,9);B(0,0,2,.16,3,28);B(0,.1,2,2.9,10,7,cream,'#e5bb95','#bb8663')
- B(.24,.24,1.5,.67,17,5,'#fffbea','#f4d8b9','#c89f76')
- B(-.03,1,2.06,2.02,10,9,mint,'#569991',teal)
- for(let i=0;i<4;i++){
- B(i*.5,1,.12,2,19,0,'#bde1c9',0,0,null)
- B(0,1+i*.5,2,.1,19,0,'#bde1c9',0,0,null)
- line(...iso(x+i*.5,y+3,19),...iso(x+i*.5,y+3,11),'#9bd4bd',2)}
- B(0,1,2,.26,19,2,cream,'#f6debf','#d1b391');break
- case 1:
- for(let a of [0,.77])for(let b of [0,1.77])B(a,b,.18,.18,0,17)
- B(0,0,1,2,16,4);B(.2,.8,.6,.7,20,1,cream);B(.2,.3,.23,.23,20,6,'#965339',cream,'#f4d8a6')
- frame(X-16,Y-34,10,7,orange);rect(X-12,Y-27,2,9,dark);rect(X-15,Y-20,8,2,ink);break
- case 2:leaves(X,Y);break
- case 3:B(0,0,1,1,2,11);B(0,0,1,1,13,4,'#edaa6d');break
- case 4:B(0,0,2,1,0,35);for(let j=0;j<2;j++)for(let i=0;i<9;i++)B(.11+i*.2,.94,.16,.08,3+j*16,9+i%4,['#eba34a',mint,cream][i%3],[mint,'#e37955',cream,blue][(i+j)%4]);break
  case 5:B(0,0,1,1,0,24,'#cdf6ee',teal,blue);B(.02,.02,.96,.96,12,2,cream);rect(X-12,Y-17,3,5,cream);break
  case 6:B(0,0,2,1,1,11,'#faa07b','#d57557','#bd6451');B(0,0,2,.25,10,14,'#f9bd89','#e58a68');for(let k of [0,1.73])B(k,0,.27,1,9,8,'#ffbb8e','#db7459');break
  case 7:oval(X,Y,10,4,ink);oval(X,Y-1,9,3,light);rect(X-1,Y-36,3,35,dark);oval(X,Y-34,16,16,'#ffd97950');poly([[X-7,Y-43],[X+7,Y-43],[X+13,Y-29],[X-13,Y-29]],'#ffcd65');rect(X-10,Y-31,21,2,cream);break
@@ -105,7 +48,7 @@ function fish(x,y,i){
  if(i<5){
  let c=['#ff9050','#74c7cd','#c097c8','#89b26a','#ffc547'][i]
  poly([[x-5,y],[x-12,y-5],[x-12,y+5]],c)
- oval(x,y,9,6,ink);oval(x,y,8,5,c);rect(x-5,y+2,11,2,cream);rect(x+4,y-2,2,2,ink);rect(x-3,y-4,2,5,'#fff8')
+ oval(x,y,9,6,ink);oval(x,y,8,5,c);rect(x-5,y+2,11,2,cream);rect(x+4,y-2,2,2,ink);rect(x-3,y-4,2,5,'#fff8');for(let j=0;j<=i;j++)rect(x-6+j*2,y-3+j%2,1,3,i%2?blue:cream);if(i===4)line(x+7,y+1,x+12,y+3,wood)
  }else if(i===5){frame(x-7,y-9,10,14,wood);frame(x-7,y,17,7,wood);rect(x-6,y,8,2,wood);rect(x-8,y-10,12,3,ink)}
  else if(i===6){frame(x-5,y-8,11,16,blue);rect(x-4,y-6,9,3,cream);rect(x-4,y+4,9,2,cream)}
  else{frame(x-9,y-7,18,15,'#a675bd');rect(x-1,y-7,3,15,cream);rect(x-9,y-2,18,3,cream);oval(x-3,y-9,3,2,orange);oval(x+3,y-9,3,2,orange)}
@@ -141,21 +84,190 @@ function lake(){
  let x=54+i*130,y=23+i%2*15
  for(let j=0;j<4;j++)oval(x+j*8,y,9,[3,7,5,2][j],cream)
  }
- g.save();g.translate(87,197);g.scale(2,2);cat(0,0,false,false);g.restore()
- line(94,181,173,119,ink,3);line(94,180,173,118,light)
- let y=199+R(Math.sin(T/240)*2)+(phase==='bite'?6:0)
- if(phase!=='caught'){
- line(174,119,214,y,cream)
- oval(214,y+2,14,3,'#def9d9');oval(214,y+2,12,2,mint)
- oval(214,y,4,4,cream);rect(211,y-5,7,5,'#d56347')
- if(phase==='bite'){frame(206,y-40,17,23,cream);rect(213,y-36,3,11,'#db5036');rect(213,y-23,3,3,'#db5036')}}
- if(phase==='caught'){line(174,119,204,150,cream);g.save();g.translate(207,155);g.scale(2,2);fish(0,0,catchId);g.restore()}
+ tackle()
 }
-function icon(k){
+function icon(k){if(k==='cooler')return chest(16,14)
  if(k==='shop'){frame(6,11,20,13,light);frame(9,14,6,10,wood);frame(17,14,7,7,mint);frame(4,5,24,8,ink);for(let i=0;i<5;i++)rect(5+i*4,6,5,8-i%2,i%2?cream:'#df7455')}
  if(k==='bag'){frame(10,5,12,7,light);frame(5,10,22,14,wood);frame(5,9,22,7,light);frame(14,13,5,6,'#ffc647')}
  if(k==='task'){frame(8,4,17,21,cream);frame(12,2,9,5,wood);for(let i=0;i<3;i++){rect(11,10+i*4,2,2,teal);rect(15,10+i*4,7,1,dark)}}
  if(k==='fish'){fish(16,15,1);line(19,9,26,2,ink);rect(7,22,20,2,teal)}
  if(k==='book'){frame(3,6,26,17,light);frame(5,5,12,16,cream);frame(16,5,12,16,cream);rect(8,9,6,6,teal);rect(19,10,6,1,wood);rect(19,14,6,1,wood)}
  if(k==='home'){frame(7,11,18,13,light);poly([[3,13],[16,3],[29,13]],wood);frame(13,16,6,8,dark)}
+}
+
+const milk='#fff9e9',cotton='#e5cdbb',oak='#94634e',walnut='#604343',honey='#e4b589'
+function fern(x,y,n=1){
+ g.save();g.translate(R(x),R(y));g.scale(n,n)
+ oval(0,-4,9,6,walnut);rect(-8,-10,16,7,cotton);oval(0,-3,7,2,cotton);rect(-6,-8,3,5,milk)
+ oval(0,-10,10,4,milk);oval(0,-11,8,3,ink)
+ for(let j=0;j<8;j++){
+ let a=(j%2?1:-1)*(6+j%3*3),b=-36+j*3
+ line(0,-10,a,b,'#3e5140',2)
+ for(let i=0;i<6;i++){
+ let u=a+(a<0?-1:1)*i,v=b+Math.floor(i*i/7)
+ rect(u-3,v,7,5,['#344d46','#466554','#35514e'][j%3])
+ rect(u-4,v-1,7,3,['#64906a','#90ac6a','#568667'][j%3])
+ if(i<4)rect(u-3,v-2,4,1,'#b7ca77')
+ }}
+ g.restore()
+}
+function flask(x,y,c){
+ frame(x-3,y-10,7,11,c);rect(x-1,y-13,3,4,walnut);rect(x-2,y-13,6,1,blue);rect(x-2,y-8,1,6,milk);rect(x-1,y-6,4,3,cream)
+}
+const back=[]
+function room(){
+ const spa=state.room===1,i=+spa
+ if(back[i])return g.drawImage(back[i],0,0)
+ const c=back[i]=document.createElement('canvas');c.width=360;c.height=300
+ art(c,()=>{
+ oval(180,202,149,61,'#67382a15')
+ box(0,0,8,8,-13,13,honey,'#668789','#48656a')
+ for(let j=0;j<16;j++)for(let a=0;a<16;a++){
+ let f=(a,j)=>iso(a/2,j/2)
+ poly([f(a,j),f(a+1,j),f(a+1,j+1),f(a,j+1)],spa?['#edcfab','#f7e1be'][(a+j)%2]:['#cf9f7b','#daa882','#d8a37e','#deb28c'][(j*3+Math.floor((a+j%3)/4))%4],null)
+ line(...f(a,j),...f(a+1,j),'#96625066')
+ if(spa||(a+j%3)%4===0)line(...f(a,j),...f(a,j+1),'#97695977')
+ else rect(...f(a+.4,j+.6),3,1,'#fff3')
+ }
+ for(let s of [-1,1]){
+ wall(s,0,0,160,102,s<0?'#dfbea2':'#f2d5b7')
+ if(spa){for(let j=0;j<10;j++)wall(s,j*16,0,1,100,'#bf987977',null)
+ for(let j=1;j<7;j++)wall(s,0,j*15,159,1,'#bb947977',null)}
+ wall(s,0,0,160,6,oak);wall(s,0,94,160,10,walnut);wall(s,0,101,160,3,oak,null)
+ wall(s,156,0,5,103,walnut)
+ }
+ const W=(...a)=>wall(-1,...a)
+ W(28,29,99,55,walnut);W(32,32,91,49,'#fffef1',honey)
+ for(let j=0;j<76;j++){let u=34+j*17%86;W(u,33+j*13%((u<51||u>101)?24:8),3,3,['#bbd39d','#f2ebbd','#e0e6bc'][j%3],null)}
+ W(76,31,3,51,oak);W(25,27,105,4,honey);W(24,82,107,3,oak)
+ for(let u of [29,112])for(let j=0;j<15;j++)W(u+j,34+(j%3),1,48-j%3,[cotton,milk,'#f8e6cf'][j%3],null)
+ for(let u of [29,112])for(let j=0;j<4;j++)W(u+3*j+1,36,1,44,'#bb896747',null)
+ for(let u of [29,112])W(u,52,15,3,honey)
+ for(let j=0;j<3;j++)for(let k=0;k<2;k++){
+ let f=(a,b)=>iso(3.7+j*1.1+a,5.3+k*1.26+b)
+ poly([f(0,0),f(.96,0),f(.96,1.1),f(0,1.1)],'#fff6ccab',null)}
+ poly([[191,66],[334,161],[334,185],[191,83]],'#fffde4bb',null)
+ if(spa){
+ wall(1,29,32,68,56,walnut);wall(1,33,35,60,49,'#99c8c2')
+ for(let j=0;j<6;j++)wall(1,34,36+j*8,16,6,cream,oak)
+ poly([[232,66],[257,99],[268,105],[232,76]],'#fffbe2ad',null)
+ wall(1,26,28,74,4,honey)
+ oval(37,127,13,21,walnut);oval(37,127,11,19,honey);oval(37,127,10,17,'#92b8b3');line(30,118,43,134,milk,2)
+ line(302,82,286,109,ink);line(302,82,316,109,ink);fern(301,126,.8)
+ for(let j=0;j<17;j++)rect(313+j%3,108+j,4,4,j%2?teal:'#426953')
+ }else{
+ oval(102,59,10,10,walnut);oval(102,59,8,8,cream);line(102,59,105,54,ink);line(102,59,98,57,ink)
+ for(let [u,v,w,h] of [[15,56,25,31],[54,52,33,27],[102,41,38,43]]){
+ let P=(a,b,c,d,e)=>wall(1,u+a,v+b,c,d,e,null)
+ wall(1,u,v,w,h,walnut);P(2,2,w-4,h-4,milk);P(4,4,w-8,h-8,w===38?blue:'#88b5bf')
+ if(w===38){for(let j=0;j<6;j++)P(7+j%2*14,7+10*Math.floor(j/2),7+j%3,6,[cream,honey,mint][j%3])}
+ else{P(7,h-13,5,5,'#ffed9e');for(let j=4;j<w-4;j++)P(j,4,1,6+R(3*Math.sin(j*.4)),j<14?'#69946d':teal)}
+ }}
+ })
+ g.drawImage(c,0,0)
+}
+function furniture(k,x,y){
+ const [X,Y]=iso(x+.5,y+.5),B=(a,b,w,d,z,h,...c)=>box(x+a,y+b,w,d,z,h,...c)
+ const [w,d]=sizes[k]
+ if(k!==8)B(.05,.07,w,d,0,0,'#522e383d',null,null,null)
+ function drawers(a,b,z){
+ for(let j=0;j<2;j++){B(a,b,z,1,3+j*10,9,'#af7959','#b78060','#875841',walnut);B(a+z/2-.08,b+1,.16,.07,7+j*10,2,honey)}
+ B(a-.05,b-.04,z+.1,1.08,23,3,honey,oak,walnut)}
+ if(k===0||k===12){
+ B(0,0,w,.23,0,43,honey,oak,walnut)
+ B(.2,.24,w-.4,.04,21,16,honey,'#bf8c68',oak)
+ for(let a of [0,w-.24]){B(a,0,.24,.26,0,47,honey);B(a,d-.3,.24,.24,0,6)}
+ B(0,0,w,d,5,7,honey,oak,walnut)
+ B(0,.25,w,d-.25,12,10,milk,cotton,'#c9ac9f')
+ for(let a=0;a<(w===3?2:1);a++){
+ let r=w===3?1.25:1.5,t=.21+a*1.33
+ B(t,.4,r,.82,22,5,milk,'#e3cabb',cotton,'#a5857b');B(t+.1,.47,r-.2,.62,27,1,'#fffef8',milk,milk,null)}
+ B(-.04,1.46,w+.08,d-1.4,10,14,'#8bbeba','#639391','#527d81',blue)
+ for(let a=0;a<=w;a+=.5){
+ B(a,1.5,.1,d-1.45,24,0,'#e3f7e2',null,null,null)
+ B(a,d+.06,.1,.01,11,13,mint,'#aaccc1',teal,null)}
+ for(let b=1.5;b<d;b+=.5)B(0,b,w+.05,.1,24,0,'#d4f0df',mint,mint,null)
+ for(let j of [14,20])B(0,d+.06,w,.01,j,1,milk,'#adcfc4',mint,null)
+ for(let b=1.5;b<d;b+=.5)B(w+.05,b,.01,.1,11,13,mint,mint,'#a3c7bd',null)
+ for(let j of [14,20])B(w+.05,1.5,.01,d-1.5,j,1,mint,mint,'#a3c7bd',null)
+ for(let j=0;j<3;j++)B(.2,.26,w-.4,.02,30+j*3,1,honey,'#aa7259',oak,null)
+ B(-.06,1.28,w+.12,.47,20,6,milk,cotton,'#ae968e','#ae968e')
+ return
+ }
+ if(k===1||k===13){
+ for(let j of [0,d-.8]){B(0,j,1,.8,0,24,honey,oak,walnut);for(let l=0;l<3;l++){B(.99,j+.05,.03,.7,3+7*l,6,honey,oak,'#a77558');B(1.03,j+.3,.05,.2,6+7*l,1,cream)}}
+ B(0,0,1.25,d,24,3,'#f3c994',oak,walnut)
+ let [u,v]=iso(x+.42,y+d/2,28)
+ wall(-1,180-u-10,112+(180-u-10)/2-v,21,15,blue)
+ line(u-7,v+1,u+8,v-7,'#a0d1d8',3);line(u-7,v-3,u+8,v-11,'#bbe2db',3)
+ B(.46,d/2-.52,.61,1.04,27,1,milk,blue,blue)
+ for(let j=0;j<3;j++)B(.55+j*.12,d/2-.4,.06,.8,28,0,blue,blue,blue,null)
+ if(d>2){
+ let [m,n]=iso(x+.63,y+1,28)
+ oval(m,n,5,2,oak);frame(m-3,n-7,7,7,milk);rect(m+3,n-6,2,4,cream);oval(m,n-6,2,1,walnut)
+ B(.1,1.2,.4,.57,27,3,mint,cream,blue)
+ for(let j=0;j<3;j++)B(.47+j*.14,d-1.17,.06,.5,29,0,'#ad9982',null,null,null)}
+ fern(...iso(x+.45,y+.38,27),.45)
+ if(d>2){B(.32,d-1.25,.7,.85,27,1,milk);for(let j=0;j<3;j++)B(.47+j*.14,d-1.17,.06,.5,29,0,'#ad9982',null,null,null);for(let j=0;j<4;j++)B(.2,d-.4+j*.12,.5,.09,27,9+j%2*3,cream,oak,[blue,teal,honey,orange][j])}
+ return}
+ if(k===2)return fern(X,Y,1.28)
+ if(k===3){for(let j of [-7,7])rect(X+j,Y-12,3,15,walnut);oval(X,Y-12,13,7,walnut);oval(X,Y-15,13,6,honey);oval(X,Y-16,11,5,cream);return}
+ if(k===14){drawers(0,0,1.5);fern(X+8,Y-30,.48);frame(X-14,Y-43,12,15,cream);rect(X-12,Y-41,8,9,mint);oval(X-8,Y-38,2,2,cream);flask(X+18,Y-17,teal);return}
+ if(k===15){
+ B(0,0,3,5,1,20,milk,'#d5b29d','#ba9682')
+ B(-.05,-.05,3.1,5.1,20,4,milk,cotton,'#dac0a9','#b38b74')
+ B(.24,.24,2.52,4.52,24,1,'#91cfc4',teal,blue)
+ for(let j=0;j<84;j++){let [u,v]=iso(x+.28+(j*19%41)/17,y+.32+(j*23%67)/15,23);rect(u,v,j%6+1,1,[milk,'#69a8a7','#d3f6dc'][j%3])}
+ for(let [a,b] of [[1,3.5],[1.8,1.55]]){let [u,v]=iso(x+a,y+b,24);oval(u,v,15,5,cream);oval(u,v,13,4,mint);oval(u+4,v-3,8,4,milk);head(u-3,v-13)}
+ B(2.76,2.7,.51,1.24,25,1,milk);B(3.25,2.7,.04,1.24,8,18,milk,cream,cotton,'#af998a')
+ return}
+ if(k===16){B(0,0,1,2,0,21,honey,oak,walnut);for(let j=0;j<2;j++){B(1,j+.04,.04,.92,2,17,oak,oak,'#ac7756');B(1.05,j+.45,.08,.1,13,2,milk)}
+ flask(X-22,Y-14,teal);B(0,0,1.3,2,21,3,cream);rect(X-10,Y-43,3,16,oak);rect(X-10,Y-43,10,3,honey);oval(X+3,Y-25,19,9,cotton);oval(X+3,Y-28,20,8,milk);oval(X+3,Y-28,15,5,'#acd5cd');return}
+ if(k===17||k===4){
+ B(0,0,w,1,0,39,honey,oak,walnut)
+ for(let j=0;j<2;j++){
+ B(.08,1,w-.16,.02,3+j*18,15,walnut,walnut,walnut)
+ if(k===17){for(let a=0;a<3;a++)B(.14,1,.75,.17,4+j*18+a*4,3,milk,[cotton,milk,mint][a],cotton,'#a28574')}
+ else for(let a=0;a<10;a++)B(.13+a*.17,1,.15,.04,4+j*18,9+(a*7+j)%6,cream,[blue,honey,mint,oak,milk][a%5])}
+ fern(X,Y-40,.45);return}
+ if(k===18){B(0,0,2,1,0,19,honey,oak,walnut);for(let j=0;j<2;j++){B(.08+j,1,.81,.03,2,14,oak,'#b97f58',walnut);B(.4+j,1,.2,.1,12,2,cream)}for(let j=0;j<4;j++)flask(X-5+j*9,Y-17+j*4,[mint,cream,blue,teal][j]);return}
+ if(k===19){for(let j=0;j<3;j++)B(.12+j%2*.1,.1,.65,.85,j*3,3,[teal,honey,blue][j],cream,cotton);return}
+ if(k===20){oval(X,Y,17,8,walnut);oval(X,Y-4,16,8,'#ca8869');oval(X,Y-6,14,6,cream);oval(X,Y-6,10,4,cotton);return}
+ classic(k,x,y)
+ if(k===6){for(let a of [.32,1])B(a,.27,.67,.73,11,3,'#ffd5a6',honey,oak);B(.36,.23,.5,.24,14,9,mint,teal,blue)}
+ if(k===5){B(0,0,1,1,24,15,'#e9fff4',mint,teal);rect(X-11,Y-30,6,6,cream);rect(X-10,Y-29,3,2,orange)}
+ if(k===7){oval(X,Y-42,7,3,cream);line(X+6,Y-28,X+6,Y-19,honey);rect(X+5,Y-19,3,3,oak)}
+ if(k===9){rect(X+10,Y-24,2,5,cream);for(let j=0;j<4;j++)rect(X-8,Y-28+j*2,12,1,'#ffffff57')}
+ if(k===10)for(let j=0;j<7;j++)rect(X+6+j%3,Y-23-j,1,1,milk)
+ if(k===11){for(let j=0;j<4;j++)rect(X+4,Y-28+j*3,6,1,honey);oval(X,Y-44,12,5,cotton)}
+ if(k===8)for(let j=0;j<40;j++)rect(X+35*Math.cos(j*.157),Y+10+17*Math.sin(j*.157),2,1,cream)
+}
+
+function chest(x,y){
+ frame(x-13,y-6,27,15,teal);frame(x-14,y-9,29,6,cream);frame(x-6,y-12,13,4,honey);rect(x-11,y-2,3,9,mint)
+ oval(x+1,y+2,5,3,milk);rect(x-6,y,3,5,milk);rect(x+3,y+1,1,1,ink)
+}
+function tackle(){
+ let hooked=phase==='caught',bite=phase==='bite',idle=phase==='idle'
+ let t=Math.max(0,Math.min(1,(T-hookAt)/900)),a=phase==='cast'?Math.max(0,Math.min(1,(T-castAt)/560)):1
+ let jump=hooked?Math.sin(t*Math.PI):0, pull=hooked?Math.min(1,t*3):0
+ let lift=idle?.55:pull+Math.sin(a*Math.PI)*.95
+ let hx=103-lift*9,hy=177-lift*16-jump*10
+ g.save();g.translate(87,197-R(jump*12));g.scale(2,2);cat(0,0,bite,false);g.restore()
+ let u=176-lift*43,v=126-lift*52+(bite?12:0)
+ for(let j=0;j<32;j++){
+ let f=j/32
+ rect(hx+(u-hx)*f,hy+(v-hy)*f-Math.sin(f*Math.PI)*(bite?15:6),3,3,ink)
+ }
+ line(94,180-jump*12,hx,hy,wood,5);oval(hx,hy,5,5,ink);oval(hx,hy,4,4,milk)
+ g.save();g.translate(36,188);g.scale(1.65,1.65);chest(0,0);g.restore()
+ if(idle)return
+ let x=hooked?214-54*t:139+75*a,y=hooked?201-t*66-75*jump:110+89*a-58*Math.sin(a*Math.PI)+Math.sin(T/190)*2+(bite?6:0)
+ line(u,v,x,y,milk)
+ if(hooked||bite||a===1){
+ for(let i=0;i<25;i++)rect(214+Math.sin(i)*17,202+5*Math.cos(i),3,1,milk)
+ if(hooked&&t<.7||bite)for(let i=0;i<12;i++)rect(214+Math.sin(i*13)*(10+36*(hooked?t:.2)),201-(hooked?jump:1)*(6+i*2),2,3,milk)}
+ if(hooked){g.save();g.translate(R(x),R(y));g.scale(2,2);fish(0,0,catchId);g.restore()}
+ else{oval(x,y,4,5,ink);oval(x,y,3,4,'#ee603b');rect(x-3,y,7,2,milk)}
+ if(bite){frame(206,y-40,17,23,cream);rect(213,y-36,3,11,'#db5036');rect(213,y-23,3,3,'#db5036')}
 }

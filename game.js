@@ -3,7 +3,19 @@ const cost=[12000,6800,1300,1100,4800,8000,7800,3200,2500,5900,7500,6500]
 const sizes=[[2,3],[1,2],[1,1],[1,1],[2,1],[1,1],[2,1],[1,1],[2,2],[1,1],[1,1],[1,1]]
 const names=['금붕어','고등어','보라송어','배스','황금잉어','낡은 신발','빈 깡통','미지의 물건'],pay=[450,650,1000,800,3500,50,80,2000]
 let state=JSON.parse(localStorage.mokaRoom||'null')||{cash:50000,items:[[0,5,0],[1,0,3],[2,0,1],[3,1,4]],counts:Array(8).fill(0)}
-let pond=false,phase='idle',catchId=0,mode='',choice=null,hover=null,timeout,msgTime,catPos=[3,5],target=null,flip=false,last=0,next=0
+goods.push('구름 체크 더블침대','햇살 작업대','사진 협탁','고양이 스파','도자기 세면대','수건장','입욕제 선반','읽다 둔 책','라탄 방석')
+cost.push(15000,9500,4200,18000,5800,3900,2400,600,1500)
+sizes.push([3,4],[1,4],[2,1],[3,5],[1,2],[1,1],[2,1],[1,1],[1,1])
+if(!state.rooms){
+ state.rooms=[[[12,3,0],[13,0,2],[2,0,0],[2,0,7],[14,6,0],[3,1,4],[19,6,4],[8,3,5],[7,2,0],[20,1,6]],[[15,3,1],[16,0,4],[17,0,7],[2,7,1],[18,3,0],[18,1,2],[2,0,0],[20,6,5],[17,1,0],[19,1,6]]]
+ if(localStorage.mokaRoom)state.rooms.push(state.items)
+ state.room=0;state.stock=Array(8).fill(0)
+}
+state.items=state.rooms[state.room]
+const tabs=document.createElement('section')
+scene.before(tabs)
+let castAt=0,hookAt=0
+let pond=false,phase='idle',catchId=0,mode='',choice=null,hover=null,timeout,msgTime,catPos=[2,5],target=null,flip=false,last=0,next=0
 const fmt=v=>v.toLocaleString('ko-KR')
 function daily(){let date=new Date().toLocaleDateString('sv-SE');if(state.date!==date){state.date=date;state.daily=[0,0,0];state.claim=[false,false,false]}}
 function save(){daily();localStorage.mokaRoom=JSON.stringify(state);cash.textContent=fmt(state.cash)}
@@ -13,8 +25,8 @@ function done(i){daily();state.daily[i]++;save()}
 function button(label,fn,ic='',cl=''){let b=document.createElement('button');if(ic)b.append(sprite(ic));b.append(label);b.className=cl;b.onclick=fn;return b}
 function art(c,fn){let prev=g;g=c.getContext('2d');fn();g=prev}
 function sprite(k){
- let c=document.createElement('canvas'),item=typeof k==='number';c.width=item?116:32;c.height=item?82:26
- art(c,()=>{if(item){const [w,d]=sizes[k];g.translate(58-10*(w-d)-180,76-10*(w+d)-112);furniture(k,0,0)}else if(k[0]==='@')fish(16,13,+k.slice(1));else icon(k)})
+ let c=document.createElement('canvas'),item=typeof k==='number';c.width=item?184:32;c.height=item?130:26
+ art(c,()=>{if(item){const [w,d]=sizes[k];g.translate(92-10*(w-d)-180,123-10*(w+d)-112);furniture(k,0,0)}else if(k[0]==='@')fish(16,13,+k.slice(1));else icon(k)})
  return c
 }
 function popup(s){heading.textContent=s;body.replaceChildren();modal.showModal()}
@@ -41,11 +53,30 @@ function bag(){
 }
 function book(){
  popup('낚시 도감 · '+state.counts.filter(Boolean).length+' / 8')
- names.forEach((name,i)=>{let r=document.createElement('div');r.className='row';let c=sprite('@'+i);c.style.width='46px';r.append(c,name+' × '+state.counts[i],fmt(pay[i])+' C');body.append(r)})
+ names.forEach((name,i)=>{let r=document.createElement('div');r.className='row';let c=sprite('@'+i);c.style.width='42px'
+ if(!state.counts[i])c.style.filter='brightness(0) opacity(.28)'
+ let price=document.createElement('small');price.textContent=state.counts[i]?fmt(pay[i])+' C':'미발견';r.append(c,state.counts[i]?name+' × '+state.counts[i]:'???',price);body.append(r)})
+}
+function basket(){
+ popup('물고기 보관함')
+ let total=0
+ state.stock.forEach((n,i)=>{
+ if(!n)return
+ total+=n*pay[i]
+ let row=document.createElement('div');row.className='row'
+ row.append(sprite('@'+i),names[i]+' × '+n,button(fmt(pay[i])+' C 팔기',()=>{if(!state.stock[i])return;state.stock[i]--;state.cash+=pay[i];save();basket();toolbar()}))
+ body.append(row)})
+ if(total)body.append(button('모두 팔기 · '+fmt(total)+' C',()=>{state.stock.fill(0);state.cash+=total;save();basket();toolbar()},'','wide green'))
+ else body.textContent='보관함이 비었어요. 낚은 물고기는 여기에 모여요.'
 }
 function travel(){clearTimeout(timeout);pond=!pond;phase='idle';document.body.classList.toggle('pond',pond);tip.className='';view.ariaLabel=pond?'낚시터':'모카의 방';toolbar()}
 function toolbar(){
  daily();dock.replaceChildren()
+ tabs.replaceChildren();tabs.hidden=pond||!!mode
+ state.rooms.forEach((items,i)=>tabs.append(button(['침실','욕실','기존 방'][i],()=>{
+ state.room=i;state.items=items;target=null;heart=0
+ for(let j of [42,...Array.from({length:64},(_,a)=>a)])if(!occupied(j%8,j>>3)){catPos=[j%8,j>>3];break}
+ save();toolbar()},'',state.room===i?'green':'')))
  const quest=button('퀘스트',tasks,'task',goals.some((v,i)=>state.daily[i]>=v[1]&&!state.claim[i])?'dot':'')
  if(mode){
  guide.textContent=goods[choice.k]+' · 바닥을 눌러 위치를 고르세요'
@@ -53,8 +84,8 @@ function toolbar(){
  if(!choice.buy&&state.items[choice.i][1]!==null)dock.append(button('보관하기',()=>{state.items[choice.i]=[choice.k,null,null];save();cancel()}))
  const b=button(choice.buy?fmt(cost[choice.k])+' C 구매':'배치하기',place,'','green');b.disabled=!hover||!fits(...hover);dock.append(b);return}
  if(pond){
- guide.textContent={idle:'찌가 잠기면 바로 낚아채세요!',cast:'물고기가 다가오는 중…',bite:'지금! 낚아채세요!',caught:names[catchId]+' · +'+fmt(pay[catchId])+' 코인'}[phase]
- dock.append(button('내 방',travel,'home'),button({idle:'낚시 시작',cast:'줄 감기',bite:'낚아채기!',caught:'다시 낚시'}[phase],fishing,'fish',phase==='bite'?'green':''),button('도감',book,'book'),quest)
+ guide.textContent={idle:'찌가 잠기면 바로 낚아채세요!',cast:'물고기가 다가오는 중…',bite:'지금! 낚아채세요!',caught:names[catchId]+' · 보관함에 담았어요!'}[phase]
+ dock.append(button('내 방',travel,'home'),button({idle:'낚시 시작',cast:'줄 감기',bite:'낚아채기!',caught:'다시 낚시'}[phase],fishing,'fish',phase==='bite'?'green':''),button('보관함',basket,'cooler'),button('도감',book,'book'),quest)
  }else{
  guide.textContent='모카를 눌러 쓰다듬거나 보관함에서 가구를 옮겨요.'
  dock.append(button('가구점',shop,'shop'),button('보관함',bag,'bag'),quest,button('낚시터',travel,'fish','green'))
@@ -80,16 +111,18 @@ function fishing(){
  else if(phase==='bite'){
  let v=Math.random()*100
  catchId=[24,44,57,73,78,86,96,100].findIndex(n=>v<n)
- phase='caught';state.counts[catchId]++;state.cash+=pay[catchId]
+ phase='caught';hookAt=performance.now();state.counts[catchId]++;state.stock[catchId]++
  if(catchId<5)done(2);else save()
  }else{
- phase='cast';timeout=setTimeout(()=>{phase='bite';toolbar();timeout=setTimeout(()=>{phase='idle';msg('앗, 놓쳤어요!');toolbar()},2200)},1300+Math.random()*2500)}
+ if(phase==='caught'&&performance.now()-hookAt<900)return
+ castAt=performance.now();phase='cast';timeout=setTimeout(()=>{phase='bite';toolbar();timeout=setTimeout(()=>{phase='idle';msg('앗, 놓쳤어요!');toolbar()},2200)},1300+Math.random()*2500)}
  toolbar()
 }
 let heart=0
 view.onclick=e=>{
- if(pond)return fishing()
+
  const b=view.getBoundingClientRect(),x=(e.clientX-b.left)*360/b.width,y=(e.clientY-b.top)*300/b.height
+ if(pond)return x<70&&y>156&&y<220?basket():fishing()
  if(mode){
  let u=(x-180)/40,v=(y-112)/20
  hover=[Math.floor(v+u),Math.floor(v-u)]
@@ -137,4 +170,5 @@ function play(){jazz.play().catch(()=>msg('재즈를 재생할 수 없어요.'))
 music.onclick=()=>{if(jazz.paused){localStorage.mokaMute='no';play()}else{localStorage.mokaMute='yes';jazz.pause()}}
 document.addEventListener('click',e=>{if(e.target!==music&&localStorage.mokaMute!=='yes')play()},{once:true,capture:true})
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&mode)cancel();if(e.code==='Space'&&pond&&!modal.open&&!e.repeat){e.preventDefault();fishing()}})
+if(occupied(...catPos)){for(let j=0;j<64;j++)if(!occupied(j%8,j>>3)){catPos=[j%8,j>>3];break}}
 art(face,()=>head(12,4));save();toolbar();requestAnimationFrame(draw)
