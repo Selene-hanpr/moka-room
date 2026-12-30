@@ -6,15 +6,17 @@ let state=JSON.parse(localStorage.mokaRoom||'null')||{cash:50000,items:[[0,5,0],
 goods.push('구름 체크 더블침대','햇살 작업대','사진 협탁','고양이 스파','도자기 세면대','수건장','입욕제 선반','읽다 둔 책','라탄 방석')
 cost.push(15000,9500,4200,18000,5800,3900,2400,600,1500)
 sizes.push([3,4],[1,4],[2,1],[3,5],[1,2],[1,1],[2,1],[1,1],[1,1])
-if(!state.rooms){
- state.rooms=[[[12,3,0],[13,0,2],[2,0,0],[2,0,7],[14,6,0],[3,1,4],[19,6,4],[8,3,5],[7,2,0],[20,1,6]],[[15,3,1],[16,0,4],[17,0,7],[2,7,1],[18,3,0],[18,1,2],[2,0,0],[20,6,5],[17,1,0],[19,1,6]]]
- if(localStorage.mokaRoom)state.rooms.push(state.items)
- state.room=0;state.stock=Array(8).fill(0)
+if(!state.emptyStart){
+ const old=state.rooms||[localStorage.mokaRoom?state.items:[],[]]
+ const store=list=>list.map(([k])=>[k,null,null])
+ state.rooms=[store([...old[0],...(old[2]||[])]),store(old[1])]
+ state.stock??=Array(8).fill(0)
+ state.room=0;state.emptyStart=true
 }
 state.items=state.rooms[state.room]
 const tabs=document.createElement('section')
 scene.before(tabs)
-let castAt=0,hookAt=0
+let biteAt=0,castAt=0,hookAt=0
 let pond=false,phase='idle',catchId=0,mode='',choice=null,hover=null,timeout,msgTime,catPos=[2,5],target=null,flip=false,last=0,next=0
 const fmt=v=>v.toLocaleString('ko-KR')
 function daily(){let date=new Date().toLocaleDateString('sv-SE');if(state.date!==date){state.date=date;state.daily=[0,0,0];state.claim=[false,false,false]}}
@@ -47,7 +49,7 @@ function shop(){
  body.insertAdjacentHTML('beforeend','<p>바닥에 놓을 자리를 고른 다음 결제해요.</p>')
 }
 function bag(){
- popup('가구 보관함')
+ popup('가구 보관함');if(!state.items.length)body.textContent='가구점에서 첫 가구를 골라 보세요.'
  const grid=document.createElement('div');grid.className='grid';body.append(grid)
  state.items.forEach(([k,x,y],i)=>{let b=button(goods[k],()=>{modal.close();mode='place';choice={k,i};toolbar()},k);let small=document.createElement('small');small.textContent=x===null?'보관 중':'이동 / 보관';b.append(small);grid.append(b)})
 }
@@ -73,7 +75,7 @@ function travel(){clearTimeout(timeout);pond=!pond;phase='idle';document.body.cl
 function toolbar(){
  daily();dock.replaceChildren()
  tabs.replaceChildren();tabs.hidden=pond||!!mode
- state.rooms.forEach((items,i)=>tabs.append(button(['침실','욕실','기존 방'][i],()=>{
+ state.rooms.forEach((items,i)=>tabs.append(button(['침실','욕실'][i],()=>{
  state.room=i;state.items=items;target=null;heart=0
  for(let j of [42,...Array.from({length:64},(_,a)=>a)])if(!occupied(j%8,j>>3)){catPos=[j%8,j>>3];break}
  save();toolbar()},'',state.room===i?'green':'')))
@@ -114,8 +116,8 @@ function fishing(){
  phase='caught';hookAt=performance.now();state.counts[catchId]++;state.stock[catchId]++
  if(catchId<5)done(2);else save()
  }else{
- if(phase==='caught'&&performance.now()-hookAt<900)return
- castAt=performance.now();phase='cast';timeout=setTimeout(()=>{phase='bite';toolbar();timeout=setTimeout(()=>{phase='idle';msg('앗, 놓쳤어요!');toolbar()},2200)},1300+Math.random()*2500)}
+ if(phase==='caught'&&performance.now()-hookAt<1120)return
+ castAt=performance.now();phase='cast';timeout=setTimeout(()=>{phase='bite';biteAt=performance.now();toolbar();timeout=setTimeout(()=>{phase='idle';msg('앗, 놓쳤어요!');toolbar()},2200)},2100+Math.random()*2500)}
  toolbar()
 }
 let heart=0
