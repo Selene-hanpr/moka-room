@@ -97,19 +97,50 @@ function icon(k){if(k==='cooler')return chest(16,14)
 
 const milk='#fff9e9',cotton='#e5cdbb',oak='#94634e',walnut='#604343',honey='#e4b589'
 function fern(x,y,n=1){
- g.save();g.translate(R(x),R(y));g.scale(n,n)
- oval(0,-4,9,6,walnut);rect(-8,-10,16,7,cotton);oval(0,-3,7,2,cotton);rect(-6,-8,3,5,milk)
- oval(0,-10,10,4,milk);oval(0,-11,8,3,ink)
- for(let j=0;j<8;j++){
- let a=(j%2?1:-1)*(6+j%3*3),b=-36+j*3
- line(0,-10,a,b,'#3e5140',2)
- for(let i=0;i<6;i++){
- let u=a+(a<0?-1:1)*i,v=b+Math.floor(i*i/7)
- rect(u-3,v,7,5,['#344d46','#466554','#35514e'][j%3])
- rect(u-4,v-1,7,3,['#64906a','#90ac6a','#568667'][j%3])
- if(i<4)rect(u-3,v-2,4,1,'#b7ca77')
+ g.save();g.translate(R(x),R(y))
+ let seed=R(x*71+y*31),rnd=()=>((seed=(seed*1664525+1013904223)>>>0)/4294967296)
+ const q=(a,b,c)=>rect(a*n,b*n,Math.ceil(n),Math.ceil(n),c)
+ for(let j=0;j<12;j++){
+ let r=7+Math.floor(j/5)
+ for(let i=-r;i<=r;i++)q(i,-j-1+2*(i/r)**2,[walnut,'#b68c71','#f0d1ab','#ffebc9','#dfbd9e','#b18b77','#866359',walnut][i===r?7:i===-r?0:i<-5?2:i<-2?3:i<2?4:i<5?5:6])
+ }
+ oval(0,-12*n,R(10*n),R(4*n),'#795747');oval(0,-13*n,R(10*n),R(4*n),'#ffdfb7');oval(0,-13*n,R(8*n),R(3*n),'#503d37')
+ let bush=(R(x)<100||R(x)>275||n<1)
+ for(let j=0;j<(bush?28:16);j++){
+ let side=j%2?1:-1,a=side*(rnd()*7),b=-44+j*(bush?.96:1.57)+rnd()*3
+ let len=side*(6+rnd()*8),rise=rnd()*5+1
+ line(0,-13*n,a*n,b*n,'#465039');line(1,-14*n,a*n,b*n,'#717944')
+ for(let i=0;i<=16;i++){
+ let t=i/16,h=R(Math.sin(Math.PI*t)*(bush?3.7:5.4)),v=b-rise*Math.sin(t*2.6)+t*t*(bush?2:5),u=a+len*t
+ for(let m=-h;m<=h;m++){
+ if(i%5===0&&m>h-2&&h>2)continue
+ let l=m===h?0:m===-h?4:m===0?3:m<0?3:1
+ q(u,v+m,['#273f38','#37583e','#537742','#799549','#a7b954','#d7d778'][Math.min(5,l+(rnd()<.36?1:0)+(side<0&&m<0?1:0))])
+ }
  }}
  g.restore()
+}
+function sun(x,y,w,d,z,strength=1){
+ g.save();g.globalAlpha=strength
+ for(let j=0;j<3;j++)for(let k=0;k<2;k++){
+ let a=1.4+j*2.15-z*.043,b=2.03+k*2.49
+ let u=Math.max(x,a),v=Math.max(y,b),U=Math.min(x+w,a+1.94),V=Math.min(y+d,b+2.24)
+ if(U<=u||V<=v)continue
+ let p=[iso(u,v,z),iso(U,v,z),iso(U,V,z),iso(u,V,z)]
+ poly(p,'#fff4c5a3',null);line(...p[0],...p[3],'#fffad577')
+ }
+ g.restore()
+}
+function shadows(items){
+ for(let [k,x,y] of items){
+ if(k===8||k<0)continue
+ let [w,d]=sizes[k],h=[21,27,46,14,40,39,23,43,0,35,35,40,24,27,24,23,22,40,20,8,5][k]
+ for(let j=0;j<2;j++){
+ let f=(a,b)=>iso(Math.min(8,x+a),Math.min(8,y+b)),l=j?.18:h*.042
+ poly([f(0,0),f(w+l,0),f(w+l,d),f(0,d)],j?'#45283942':'#51334335',null)
+ }
+ if(k===2)for(let i=0;i<14;i++){let [u,v]=iso(Math.min(7.6,x+1.7+Math.sin(i)*.55),y+.5+Math.cos(i*5)*.45);oval(u,v,5,2,'#45344530')}
+ }
 }
 function flask(x,y,c){
  frame(x-3,y-10,7,11,c);rect(x-1,y-13,3,4,walnut);rect(x-2,y-13,6,1,blue);rect(x-2,y-8,1,6,milk);rect(x-1,y-6,4,3,cream)
@@ -143,9 +174,11 @@ function room(){
  for(let u of [29,112])for(let j=0;j<15;j++)W(u+j,34+(j%3),1,48-j%3,[cotton,milk,'#f8e6cf'][j%3],null)
  for(let u of [29,112])for(let j=0;j<4;j++)W(u+3*j+1,36,1,44,'#bb896747',null)
  for(let u of [29,112])W(u,52,15,3,honey)
- for(let j=0;j<3;j++)for(let k=0;k<2;k++){
- let f=(a,b)=>iso(3.7+j*1.1+a,5.3+k*1.26+b)
- poly([f(0,0),f(.96,0),f(.96,1.1),f(0,1.1)],'#fff6ccab',null)}
+ poly([iso(0,0),iso(8,0),iso(8,8),iso(0,8)],'#50343e25',null)
+ sun(0,0,8,8,0,1)
+ for(let j=0;j<3;j++){
+ let a=3.65+j*1.12
+ poly([iso(a,6.86),iso(a+.97,6.86),iso(a+.97,7.69),iso(a,7.69)],'#fff7d3ca',null)}
  poly([[191,66],[334,161],[334,185],[191,83]],'#fffde4bb',null)
  if(spa){
  wall(1,29,32,68,56,walnut);wall(1,33,35,60,49,'#99c8c2')
@@ -191,13 +224,36 @@ function furniture(k,x,y){
  for(let b=1.5;b<d;b+=.5)B(w+.05,b,.01,.1,11,13,mint,mint,'#a3c7bd',null)
  for(let j of [14,20])B(w+.05,1.5,.01,d-1.5,j,1,mint,mint,'#a3c7bd',null)
  for(let j=0;j<3;j++)B(.2,.26,w-.4,.02,30+j*3,1,honey,'#aa7259',oak,null)
+ for(let i=0;i<Math.floor(w*20);i++){
+ let a=i/20,l=Math.sin(i*.66)+Math.cos(i*1.7)
+ for(let j=0;j<18;j++){
+ let b=1.63+j*(d-1.63)/18
+ rect(...iso(x+a,y+b,24),1,1,l+Math.sin(j*.6)>1?'#fffce95c':'#35556523')}
+ let [u,v]=iso(x+a,y+d,24)
+ rect(u,v,1,13,l>.6?'#e9ffed4f':'#203a4528')
+ rect(u,v,1,2,'#fffdea8a')
+ }
+ for(let j=0;j<16;j++){
+ let a=.1+j*w/16
+ line(...iso(x+a,y+1.31,26),...iso(x+a+.06,y+1.67,26),j%3?'#d8bab449':'#ffffffba')
+ }
+ sun(x,y+1.5,w,d-1.5,24,.64)
  B(-.06,1.28,w+.12,.47,20,6,milk,cotton,'#ae968e','#ae968e')
+ for(let i=0;i<w*11;i++){
+ let a=i/11
+ rect(...iso(x+a,y+1.75,28),2,2,i%4?'#fff9ea':'#ebd3be')
+ rect(...iso(x+a,y+1.75,21),2,2,'#40576544')}
+ for(let j=0;j<(w===3?2:1);j++){
+ let a=x+.3+j*1.33
+ for(let i=0;i<8;i++)rect(...iso(a+i*.13,y+.98,28),2,2,'#ebd2c065')
+ line(...iso(a,y+.54,28),...iso(a+.23,y+.64,28),cotton)
+ }
  return
  }
  if(k===1||k===13){
  for(let j of [0,d-.8]){B(0,j,1,.8,0,24,honey,oak,walnut);for(let l=0;l<3;l++){B(.99,j+.05,.03,.7,3+7*l,6,honey,oak,'#a77558');B(1.03,j+.3,.05,.2,6+7*l,1,cream)}}
  B(0,0,1.25,d,24,3,'#f3c994',oak,walnut)
- let [u,v]=iso(x+.42,y+d/2,28)
+ sun(x,y,1.25,d,27,.8);let [u,v]=iso(x+.42,y+d/2,28)
  wall(-1,180-u-10,112+(180-u-10)/2-v,21,15,blue)
  line(u-7,v+1,u+8,v-7,'#a0d1d8',3);line(u-7,v-3,u+8,v-11,'#bbe2db',3)
  B(.46,d/2-.52,.61,1.04,27,1,milk,blue,blue)
@@ -218,7 +274,7 @@ function furniture(k,x,y){
  B(-.05,-.05,3.1,5.1,20,4,milk,cotton,'#dac0a9','#b38b74')
  B(.24,.24,2.52,4.52,24,1,'#91cfc4',teal,blue)
  for(let j=0;j<84;j++){let [u,v]=iso(x+.28+(j*19%41)/17,y+.32+(j*23%67)/15,23);rect(u,v,j%6+1,1,[milk,'#69a8a7','#d3f6dc'][j%3])}
- for(let [a,b] of [[1,3.5],[1.8,1.55]]){let [u,v]=iso(x+a,y+b,24);oval(u,v,15,5,cream);oval(u,v,13,4,mint);oval(u+4,v-3,8,4,milk);head(u-3,v-13)}
+ sun(x+.25,y+.25,2.5,4.5,25,.62);for(let [a,b] of [[1,3.5],[1.8,1.55]]){let [u,v]=iso(x+a,y+b,24);oval(u,v,15,5,cream);oval(u,v,13,4,mint);oval(u+4,v-3,8,4,milk);head(u-3,v-13)}
  B(2.76,2.7,.51,1.24,25,1,milk);B(3.25,2.7,.04,1.24,8,18,milk,cream,cotton,'#af998a')
  return}
  if(k===16){B(0,0,1,2,0,21,honey,oak,walnut);for(let j=0;j<2;j++){B(1,j+.04,.04,.92,2,17,oak,oak,'#ac7756');B(1.05,j+.45,.08,.1,13,2,milk)}

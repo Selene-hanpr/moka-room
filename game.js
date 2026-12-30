@@ -154,7 +154,7 @@ function draw(t){
  if(hover){
  let valid=fits(...hover),[x,y]=hover,[w,h]=sizes[choice.k]
  if(x>=0&&y>=0&&x<8&&y<8){box(x,y,w,h,0,0,valid?'#6cdbb2':'#e77164');if(valid)arr.push([choice.k,x,y])}}
- arr.push([-1,...catPos])
+ shadows(arr);arr.push([-1,...catPos])
  const depth=([k,x,y])=>k===8?-10:x+y+(k===-1?1:(sizes[k][0]+sizes[k][1])/2)
  for(let [k,x,y] of arr.sort((a,b)=>depth(a)-depth(b))){
  if(k===-1){
